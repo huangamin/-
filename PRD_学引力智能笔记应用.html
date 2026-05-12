@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学引力·智能笔记应用 PRD v1.0</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #EEF2FF;
+      --accent: #06B6D4;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --bg: #F8FAFC;
+      --white: #FFFFFF;
+      --code-bg: #1E293B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    /* Layout */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 260px;
+      height: 100vh;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sidebar-logo h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .sidebar-logo p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .sidebar nav a {
+      display: block;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active {
+      color: var(--primary);
+      background: var(--primary-light);
+      border-left-color: var(--primary);
+    }
+    .sidebar nav .nav-section {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 16px 20px 4px;
+    }
+    .main {
+      margin-left: 260px;
+      padding: 48px 56px;
+      max-width: 1000px;
+    }
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #7C3AED 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 48px;
+      margin-bottom: 48px;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 16px; opacity: 0.85; max-width: 600px; }
+    .hero-meta {
+      display: flex; gap: 24px; margin-top: 24px;
+      font-size: 13px; opacity: 0.75;
+    }
+    /* Sections */
+    .section { margin-bottom: 56px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+    .section-number {
+      width: 32px; height: 32px;
+      background: var(--primary);
+      color: white;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .section-header h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+    h3 { font-size: 17px; font-weight: 600; margin: 28px 0 12px; color: var(--text); }
+    h4 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--text-muted); }
+    p { margin-bottom: 12px; }
+    /* Blockquote */
+    blockquote {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead { background: var(--primary); color: white; }
+    thead th { padding: 12px 16px; text-align: left; font-weight: 600; }
+    tbody tr:nth-child(even) { background: var(--bg); }
+    tbody tr:hover { background: var(--primary-light); }
+    td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    /* Code blocks */
+    pre {
+      background: var(--code-bg);
+      color: #E2E8F0;
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+    code {
+      background: #F1F5F9;
+      color: var(--primary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    /* Cards */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: 0 4px 16px rgba(79,70,229,0.1); }
+    .card-icon { font-size: 24px; margin-bottom: 10px; }
+    .card h4 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
+    .card p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.6; }
+    /* Persona cards */
+    .persona {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 16px 0;
+      border-top: 4px solid var(--primary);
+    }
+    .persona h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .persona .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .persona ul { padding-left: 18px; font-size: 14px; }
+    .persona li { margin-bottom: 6px; }
+    .persona .tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 2px;
+    }
+    /* Priority badges */
+    .badge-p0 { background: #FEE2E2; color: #DC2626; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .badge-p1 { background: #FEF3C7; color: #D97706; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .badge-p2 { background: #D1FAE5; color: #059669; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    /* Flow diagram */
+    .flow {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 16px 0;
+    }
+    .flow-step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: flex-start;
+    }
+    .flow-step:last-child { margin-bottom: 0; }
+    .flow-num {
+      width: 28px; height: 28px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .flow-content h5 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .flow-content p { font-size: 13px; color: var(--text-muted); margin: 0; }
+    /* Metric cards */
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+    .metric-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .metric-card .value { font-size: 28px; font-weight: 800; color: var(--primary); }
+    .metric-card .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    /* Lists */
+    ul, ol { padding-left: 20px; margin-bottom: 12px; }
+    li { margin-bottom: 6px; font-size: 14px; }
+    /* Callout */
+    .callout {
+      display: flex; gap: 12px;
+      background: var(--primary-light);
+      border: 1px solid #C7D2FE;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout-icon { font-size: 20px; flex-shrink: 0; }
+    /* Divider */
+    hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 20px; }
+      .hero { padding: 28px 24px; }
+      .hero h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h2>🧲 学引力 Notes</h2>
+    <p>PRD v1.0 · 2026-05-12</p>
+  </div>
+  <nav>
+    <div class="nav-section">文档概述</div>
+    <a href="#vision">01 产品愿景</a>
+    <a href="#users">02 用户画像</a>
+    <div class="nav-section">功能设计</div>
+    <a href="#structure">03 功能结构</a>
+    <a href="#flow">04 业务流程</a>
+    <a href="#prototype">05 页面原型</a>
+    <div class="nav-section">交付计划</div>
+    <a href="#mvp">06 MVP 优先级</a>
+    <a href="#nfr">07 非功能需求</a>
+    <a href="#metrics">08 成功指标</a>
+    <div class="nav-section">附录</div>
+    <a href="#tech">技术选型</a>
+    <a href="#competitor">竞品分析</a>
+    <a href="#risk">风险管控</a>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">产品需求文档 PRD · v1.0 Draft</div>
+    <h1>学引力·智能笔记应用</h1>
+    <p>将精熟学习法与 i+1 可理解性输入理论融入日常知识管理，构建从记录到认知跃迁的完整学习闭环。</p>
+    <div class="hero-meta">
+      <span>📅 2026-05-12</span>
+      <span>👥 学引力产品团队</span>
+      <span>🔖 教练端 + 学员端</span>
+    </div>
+  </div>
+
+  <!-- Section 1: Vision -->
+  <section class="section" id="vision">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>产品愿景与价值主张</h2>
+    </div>
+
+    <blockquote>「让每一次记录，都成为认知跃迁的起点。」</blockquote>
+
+    <p>学引力 Notes 是一款专为高强度学习场景打造的 AI 原生知识管理工具，以<strong>精熟学习法（Mastery Learning）</strong>和 <strong>i+1 可理解性输入理论（Krashen's i+1 Hypothesis）</strong>为教学论底座，将知识的「输入 → 沉淀 → 重组 → 内化 → 评估」五个阶段融入统一的工作流闭环。</p>
+
+    <h3>第一性原理推导</h3>
+    <p>学习的本质是<strong>神经突触的重复激活与长期增强（LTP）</strong>。有效的知识工具必须服务于三个底层机制：</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🧠</div>
+        <h4>降低编码阻力</h4>
+        <p>减少记录时的认知负荷，让注意力聚焦于内容本身，而非工具操作。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <h4>强制提取练习</h4>
+        <p>通过主动回忆（Active Recall）对抗遗忘曲线，驱动知识从短期记忆向长期记忆迁移。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h4>维持最近发展区</h4>
+        <p>持续提供恰好超出当前水平的挑战（i+1），避免无效重复或认知过载。</p>
+      </div>
+    </div>
+
+    <h3>核心价值主张对比</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>传统笔记工具痛点</th><th>学引力 Notes 解法</th></tr></thead>
+        <tbody>
+          <tr><td><strong>记录效率</strong></td><td>格式繁琐，打断心流</td><td>Block 模块化编辑 + Markdown 快捷键，0 摩擦记录</td></tr>
+          <tr><td><strong>知识整理</strong></td><td>文件夹孤岛，信息割裂</td><td>双向链接 + 标签图谱，构建个人知识网络</td></tr>
+          <tr><td><strong>学习深度</strong></td><td>记了就忘，缺乏反刍</td><td>AI 逻辑可视化 + 学情诊断，驱动主动回忆</td></tr>
+          <tr><td><strong>进阶路径</strong></td><td>不知道"下一步学什么"</td><td>i+1 路径规划，精准推送认知边界内容</td></tr>
+          <tr><td><strong>协同效能</strong></td><td>教练与学员信息不同步</td><td>共享笔记空间 + 教练批注，实现学习闭环监督</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: Users -->
+  <section class="section" id="users">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>目标用户画像</h2>
+    </div>
+
+    <div class="persona">
+      <h4>👨‍🏫 教练端（Coach）</h4>
+      <p class="subtitle">K-12 全科学习教练 / 升学规划顾问 · 28–45 岁 · 同时管理 10–30 名学员</p>
+      <div style="margin-bottom:12px">
+        <span class="tag">高频电脑端</span>
+        <span class="tag">习惯 Notion/飞书</span>
+        <span class="tag">偶尔移动端</span>
+      </div>
+      <h4>核心诉求</h4>
+      <ul>
+        <li>批量查看学员笔记，快速定位薄弱知识点</li>
+        <li>在学员笔记上直接批注，降低沟通成本</li>
+        <li>掌握每位学员的阶段性学情报告</li>
+        <li>生成可分享的结构化教学素材（逻辑框图/对比表）</li>
+      </ul>
+      <h4 style="margin-top:12px">核心痛点</h4>
+      <ul>
+        <li>无法实时感知学员理解偏差</li>
+        <li>制作教学可视化图表耗时巨大</li>
+      </ul>
+    </div>
+
+    <div class="persona" style="border-top-color: var(--accent)">
+      <h4>🎓 学员端 A：自驱型学员</h4>
+      <p class="subtitle">高中竞赛备考 / 大学自学 · 15–22 岁</p>
+      <div style="margin-bottom:12px">
+        <span class="tag">移动端上课</span>
+        <span class="tag">平板/电脑复习</span>
+        <span class="tag">记录量大</span>
+        <span class="tag">重视美观</span>
+      </div>
+      <h4>核心诉求</h4>
+      <ul>
+        <li>快速记录课堂内容，不打断听课节奏</li>
+        <li>复习时能一键生成思维导图或知识框架</li>
+        <li>清楚知道自己哪里没掌握，学什么能快速提升</li>
+        <li>数学公式、化学方程式能完美渲染</li>
+      </ul>
+    </div>
+
+    <div class="persona" style="border-top-color: var(--success)">
+      <h4>📚 学员端 B：被辅导型学员</h4>
+      <p class="subtitle">初中 / 成绩中等，依赖教练指导 · 12–15 岁</p>
+      <div style="margin-bottom:12px">
+        <span class="tag">界面简洁</span>
+        <span class="tag">任务驱动</span>
+        <span class="tag">需要反馈激励</span>
+      </div>
+      <h4>核心诉求</h4>
+      <ul>
+        <li>界面简单不焦虑，不需要太多配置</li>
+        <li>教练布置的复习任务清晰可见</li>
+        <li>完成任务后能得到即时反馈和鼓励</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 3: Structure -->
+  <section class="section" id="structure">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>核心功能结构图</h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📝</div>
+        <h4>沉浸式编辑器</h4>
+        <p>Block 模块化编辑 · Markdown 实时渲染 · LaTeX 公式 · Mermaid 图表 · 极简专注模式 · 多平台自适应</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗂️</div>
+        <h4>知识重组引擎</h4>
+        <p>无限层级笔记本 · 多维标签系统 · 双向链接 · 关系图谱可视化 · 语义全文搜索</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <h4>AI 赋能层（核心壁垒）</h4>
+        <p>逻辑框图生成 · 对比表格生成 · 薄弱点识别 · 遗忘曲线复习 · i+1 路径规划</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">👥</div>
+        <h4>协同空间</h4>
+        <p>教练-学员共享笔记本 · 行内批注 · 学员进度看板 · 任务布置与通知</p>
+      </div>
+    </div>
+
+    <h3>AI 赋能层详细拆解</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>子功能</th><th>输入</th><th>输出</th><th>核心算法</th></tr></thead>
+        <tbody>
+          <tr><td><strong>智能逻辑可视化</strong></td><td>笔记全文</td><td>逻辑框图 / 对比表格 / 概念图</td><td>LLM 结构化提取 + Mermaid 渲染</td></tr>
+          <tr><td><strong>薄弱点识别</strong></td><td>笔记内容 + 自评记录</td><td>薄弱知识点列表 + 原因分析</td><td>知识图谱 + 频次分析</td></tr>
+          <tr><td><strong>遗忘曲线复习</strong></td><td>学习历史 + 自评分数</td><td>今日复习任务队列</td><td>SM-2 间隔重复算法</td></tr>
+          <tr><td><strong>i+1 路径规划</strong></td><td>已掌握知识点集合</td><td>推荐下一步学习内容</td><td>知识图谱拓扑排序</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 4: Flow -->
+  <section class="section" id="flow">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>核心业务流程描述</h2>
+    </div>
+
+    <h3>学员端：记录 → 整理 → AI 辅助复习 完整闭环</h3>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h5>沉浸式记录（上课/自学中）</h5>
+          <p>快捷键 Cmd+N 新建笔记；输入 <code>/</code> 唤起 Block 菜单；<code>$$...$$</code> 插入公式；<code>[[链接]]</code> 关联已有笔记；自动实时保存，无手动操作。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h5>主动整理（课后当天）</h5>
+          <p>打标签归类 → 补充双向链接 → 查看关系图谱发现知识盲区 → 点击「AI 逻辑可视化」一键生成框图或对比表格。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h5>AI 驱动精熟复习（按遗忘曲线触发）</h5>
+          <p>收到复习提醒 → 进入「今日复习」队列 → 卡片式主动回忆 → 自评掌握程度 → AI 更新知识图谱与学情报告。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <h5>i+1 进阶推荐（持续循环）</h5>
+          <p>AI 识别已精熟节点 → 推荐直接后继知识点 → 用户进入新一轮学习闭环，认知边界持续扩展。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>教练端工作流</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h5>查看学员进度看板</h5>
+          <p>筛选「近期活跃」/「长期未记录」/「薄弱点预警」，快速定位需要跟进的学员。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h5>阅读笔记并批注</h5>
+          <p>进入共享笔记空间 → 行内批注（学员实时可见）→ 查看 AI 学情报告 → 布置复习任务（指定笔记 + 截止时间）。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h5>生成教学素材</h5>
+          <p>基于学员笔记内容一键生成逻辑框图 → 导出为 PNG/PDF → 用于下次课程讲解。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Prototype -->
+  <section class="section" id="prototype">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>关键页面原型与交互说明</h2>
+    </div>
+
+    <h3>5.1 主编辑器页面</h3>
+    <pre>┌────────────────────────────────────────────────────────────────┐
+│  ← 返回  │  📚 数学笔记 / 微积分 / 导数  │  ··· 更多  🔗 分享 │
+├────────────────────────────────────────────────────────────────┤
+│                                                                │
+│  # 导数的基本概念                        [标签: #数学 #重点]   │
+│                                                                │
+│  > 核心思想：瞬时变化率                                        │
+│                                                                │
+│  $$f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$         │
+│                                                                │
+│  这表示函数在点 x 处的切线斜率。                               │
+│                                                                │
+│  | 函数类型 | 求导结果  |                                      │
+│  |--------|----------|                                         │
+│  | x^n    | nx^(n-1) |                                        │
+│  | sin x  | cos x    |                                        │
+│                                                                │
+│  相关笔记：[[链式法则]] · [[积分基本定理]]                     │
+│                                                                │
+├────────────────────────────────────────────────────────────────┤
+│  🤖 AI  │  📊 可视化  │  📅 复习计划  │  ···                  │
+└────────────────────────────────────────────────────────────────┘</pre>
+
+    <h4>关键交互说明</h4>
+    <ul>
+      <li><strong>Block 菜单</strong>：输入 <code>/</code> 唤起，键盘上下选择，回车确认</li>
+      <li><strong>双向链接</strong>：输入 <code>[[</code> 触发笔记搜索弹窗，被链接笔记反向链接栏自动更新</li>
+      <li><strong>公式渲染</strong>：行内 <code>$...$</code>，块级 <code>$$...$$</code>，失焦后立即渲染</li>
+      <li><strong>专注模式</strong>：<code>Cmd+Shift+F</code>，隐藏所有 UI，仅保留内容区</li>
+      <li><strong>自动保存</strong>：停止输入 500ms 后自动保存，顶部显示「已保存」状态</li>
+    </ul>
+
+    <h3>5.2 AI 逻辑可视化面板</h3>
+    <pre>┌─────────────────────────────────────────────────────────────┐
+│  🤖 AI 逻辑可视化                                    [×] 关闭│
+├─────────────────────────────────────────────────────────────┤
+│  [逻辑框图]  [对比表格]  [概念图]                           │
+│                                                             │
+│         ┌─────────────────┐                                 │
+│         │   导数的本质     │                                 │
+│         │  瞬时变化率      │                                 │
+│         └────────┬────────┘                                 │
+│                  │                                          │
+│        ┌─────────┴──────────┐                               │
+│        ▼                    ▼                               │
+│  ┌──────────┐        ┌──────────────┐                       │
+│  │ 几何意义 │        │  代数定义    │                        │
+│  │ 切线斜率 │        │ 极限差商公式 │                        │
+│  └──────────┘        └──────────────┘                       │
+│                                                             │
+│  [重新生成]  [调整层级]  [插入笔记]  [导出图片]             │
+└─────────────────────────────────────────────────────────────┘</pre>
+
+    <h4>关键交互说明</h4>
+    <ul>
+      <li><strong>触发方式</strong>：底部工具栏「📊 可视化」按钮，或选中文本后右键菜单</li>
+      <li><strong>生成时间</strong>：≤ 3 秒，流式加载（先显示框架再填充内容）</li>
+      <li><strong>可编辑性</strong>：节点文字双击修改，可拖拽调整位置，支持增删节点</li>
+      <li><strong>导出格式</strong>：PNG / SVG / Markdown（Mermaid 格式）</li>
+    </ul>
+
+    <h3>5.3 学情诊断与 i+1 推荐页</h3>
+    <pre>┌─────────────────────────────────────────────────────────────┐
+│  📊 我的学情报告                    本周  本月  自定义        │
+├─────────────────────────────────────────────────────────────┤
+│  掌握程度分布                                                │
+│  ████ 精熟 32%  ███ 掌握 28%  ██ 模糊 25%  █ 未掌握 15%    │
+├─────────────────────────────────────────────────────────────┤
+│  🚨 需要关注的薄弱点                                        │
+│  · [微积分-链式法则]  最后复习：5天前  ⚠️ 理解存在偏差       │
+│    [立即复习]  [查看关联笔记]                               │
+│  · [英语-虚拟语气]   最后复习：12天前  🔴 预测已大量遗忘    │
+│    [立即复习]  [查看关联笔记]                               │
+├─────────────────────────────────────────────────────────────┤
+│  🧭 i+1 今日推荐                                            │
+│  已掌握 [导数基本概念] ✅ → 推荐 [链式法则] → [隐函数求导]  │
+│  今日任务（预计 25 分钟）                                   │
+│  ① 复习「链式法则」笔记（10 min）                          │
+│  ② 完成 AI 生成练习题（15 min）                            │
+│  [开始今日学习]                                             │
+└─────────────────────────────────────────────────────────────┘</pre>
+
+    <h3>5.4 教练看板</h3>
+    <pre>┌─────────────────────────────────────────────────────────────┐
+│  👥 学员管理看板                         [+ 邀请学员]        │
+├──────────┬──────────────────────────────────────────────────┤
+│ 全部(12) │  姓名    │ 近7天记录 │ 薄弱预警 │ 上次活跃        │
+│ 预警(3)  │ 李同学   │  ████ 8篇 │  ⚠️ 2个  │  今天           │
+│ 优秀(4)  │ 王同学   │  █ 1篇    │  🔴 5个  │  3天前 [跟进]   │
+│          │ 张同学   │  ███ 6篇  │  ✅ 0个  │  昨天           │
+└──────────┴──────────────────────────────────────────────────┘</pre>
+  </section>
+
+  <!-- Section 6: MVP -->
+  <section class="section" id="mvp">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>MVP 优先级划分</h2>
+    </div>
+
+    <div class="callout">
+      <div class="callout-icon">💡</div>
+      <div>采用 <strong>MoSCoW 优先级模型</strong>，结合「用户价值 × 技术可行性 × 差异化壁垒」三维评分，分三个阶段交付。</div>
+    </div>
+
+    <h3>P0 阶段：核心闭环验证（0–3 个月）</h3>
+    <p>目标：验证「记录 - AI可视化 - 复习」核心闭环的用户价值。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能模块</th><th>具体功能</th><th>优先级</th><th>预估工期</th></tr></thead>
+        <tbody>
+          <tr><td>编辑器</td><td>Block 模块化编辑（文本/标题/列表/引用/代码）</td><td><span class="badge-p0">P0</span></td><td>3 周</td></tr>
+          <tr><td>编辑器</td><td>Markdown 语法实时渲染</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>编辑器</td><td>LaTeX 数学公式渲染（KaTeX）</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>编辑器</td><td>自动保存 + 极简专注模式</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>知识管理</td><td>笔记本层级管理（三级以内）</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>知识管理</td><td>标签系统 + 标签过滤</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>知识管理</td><td>全局搜索（关键词匹配）</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>AI 功能</td><td>逻辑框图生成（Claude / GPT-4o）</td><td><span class="badge-p0">P0</span></td><td>2 周</td></tr>
+          <tr><td>AI 功能</td><td>对比表格生成</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>AI 功能</td><td>基础学情报告（笔记量/标签统计）</td><td><span class="badge-p0">P0</span></td><td>2 周</td></tr>
+          <tr><td>系统</td><td>用户注册/登录（邮箱 + Google OAuth）</td><td><span class="badge-p0">P0</span></td><td>1 周</td></tr>
+          <tr><td>系统</td><td>云端同步（Web + iOS/Android）</td><td><span class="badge-p0">P0</span></td><td>2 周</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="background:#FEF3C7; border-color:#FDE68A">
+      <div class="callout-icon">✅</div>
+      <div><strong>MVP 交付标准：</strong>单用户可完成「新建笔记 → 插入公式 → AI 生成框图 → 导出」完整流程，操作路径 ≤ 5 步；AI 框图生成成功率 ≥ 90%，生成时间 ≤ 5 秒；多端数据同步延迟 ≤ 2 秒。</div>
+    </div>
+
+    <h3>P1 阶段：差异化体验强化（3–6 个月）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能模块</th><th>具体功能</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>知识管理</td><td>双向链接（[[Wiki 风格]] 内联引用）</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>知识管理</td><td>关系图谱可视化</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>AI 功能</td><td>薄弱知识点识别与标记</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>AI 功能</td><td>遗忘曲线驱动的复习任务队列（SM-2）</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>AI 功能</td><td>主动回忆卡片（Flashcard）模式</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>协同</td><td>教练-学员共享笔记本 + 行内批注</td><td><span class="badge-p1">P1</span></td></tr>
+          <tr><td>编辑器</td><td>Mermaid 图表渲染</td><td><span class="badge-p1">P1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>P2 阶段：生态完善（6–12 个月）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能模块</th><th>具体功能</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>AI 功能</td><td>i+1 个性化学习路径规划</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>AI 功能</td><td>AI 自动生成练习题</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>协同</td><td>教练学员进度看板</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>知识管理</td><td>语义搜索（向量检索）</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>系统</td><td>第三方导入（Notion / OneNote / PDF）</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>系统</td><td>桌面客户端（Electron）</td><td><span class="badge-p2">P2</span></td></tr>
+          <tr><td>变现</td><td>教练端订阅计划（Pro Coach）</td><td><span class="badge-p2">P2</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 7: NFR -->
+  <section class="section" id="nfr">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>非功能性需求</h2>
+    </div>
+
+    <h3>性能指标</h3>
+    <div class="metric-grid">
+      <div class="metric-card"><div class="value">≤ 2s</div><div class="label">首屏加载（3G）</div></div>
+      <div class="metric-card"><div class="value">≤ 5s</div><div class="label">AI 框图生成（P95）</div></div>
+      <div class="metric-card"><div class="value">≤ 2s</div><div class="label">云端同步延迟</div></div>
+      <div class="metric-card"><div class="value">≤ 200ms</div><div class="label">公式渲染（失焦后）</div></div>
+      <div class="metric-card"><div class="value">≤ 1s</div><div class="label">全局搜索响应</div></div>
+      <div class="metric-card"><div class="value">离线</div><div class="label">本地编辑，联网后同步</div></div>
+    </div>
+
+    <h3>安全与隐私</h3>
+    <ul>
+      <li>笔记数据端到端加密存储（AES-256）</li>
+      <li>用户笔记数据<strong>不用于</strong> AI 模型训练（明确条款声明）</li>
+      <li>教练访问学员笔记需学员明确授权</li>
+      <li>支持全量数据导出（Markdown / JSON 格式）</li>
+    </ul>
+  </section>
+
+  <!-- Section 8: Metrics -->
+  <section class="section" id="metrics">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>成功指标（North Star Metrics）</h2>
+    </div>
+
+    <blockquote>北极星指标：每周完成完整学习闭环（记录 + AI可视化 + 复习）的活跃用户数（WAU-Full-Loop）</blockquote>
+
+    <p>这个指标同时验证产品的核心价值假设：用户不仅在「记录」，更在「学习」。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层级</th><th>指标</th><th>目标值</th></tr></thead>
+        <tbody>
+          <tr><td><strong>输入层</strong></td><td>人均周笔记数</td><td>&gt; 5 篇</td></tr>
+          <tr><td><strong>输入层</strong></td><td>含公式/图表笔记占比</td><td>&gt; 30%</td></tr>
+          <tr><td><strong>AI 层</strong></td><td>AI 框图生成使用率（记录后 24h 内触发）</td><td>&gt; 50%</td></tr>
+          <tr><td><strong>AI 层</strong></td><td>AI 生成内容「插入笔记」率</td><td>&gt; 60%</td></tr>
+          <tr><td><strong>复习层</strong></td><td>复习任务完成率</td><td>&gt; 80%</td></tr>
+          <tr><td><strong>复习层</strong></td><td>30 天留存率</td><td>&gt; 40%</td></tr>
+          <tr><td><strong>协同层</strong></td><td>教练周批注数（每学员）</td><td>&gt; 3 条</td></tr>
+          <tr><td><strong>协同层</strong></td><td>学员对批注响应率</td><td>&gt; 70%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- Appendix -->
+  <section class="section" id="tech">
+    <h3>附录 A：核心技术选型</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>推荐方案</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>富文本编辑器</td><td>Tiptap / ProseMirror</td><td>支持 Block 化扩展</td></tr>
+          <tr><td>公式渲染</td><td>KaTeX</td><td>性能优于 MathJax</td></tr>
+          <tr><td>图表渲染</td><td>Mermaid.js</td><td>文本转图表</td></tr>
+          <tr><td>AI 大模型</td><td>Claude Sonnet / GPT-4o</td><td>逻辑提取与图表生成</td></tr>
+          <tr><td>向量数据库</td><td>Pinecone / Weaviate</td><td>P2 阶段语义搜索</td></tr>
+          <tr><td>实时同步</td><td>CRDT（Yjs）</td><td>多端无冲突同步</td></tr>
+          <tr><td>移动端</td><td>React Native / Flutter</td><td>跨平台一致体验</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="competitor">
+    <h3>附录 B：竞品差异化分析</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能</th><th>Notion</th><th>Obsidian</th><th>Roam</th><th>学引力 Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Block 编辑</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td></tr>
+          <tr><td>双向链接</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+          <tr><td>LaTeX 公式</td><td>基础</td><td>插件</td><td>插件</td><td><strong>原生完整</strong></td></tr>
+          <tr><td>AI 可视化</td><td>❌</td><td>❌</td><td>❌</td><td><strong>✅ 核心</strong></td></tr>
+          <tr><td>学情诊断</td><td>❌</td><td>❌</td><td>❌</td><td><strong>✅ 核心</strong></td></tr>
+          <tr><td>遗忘曲线复习</td><td>❌</td><td>插件</td><td>❌</td><td><strong>✅ 内置</strong></td></tr>
+          <tr><td>教练协同</td><td>基础</td><td>❌</td><td>❌</td><td><strong>✅ 深度</strong></td></tr>
+          <tr><td>K-12 场景适配</td><td>❌</td><td>❌</td><td>❌</td><td><strong>✅ 专注</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="risk">
+    <h3>附录 C：关键风险与应对策略</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>风险</th><th>可能性</th><th>影响</th><th>应对策略</th></tr></thead>
+        <tbody>
+          <tr><td>AI 框图质量不稳定</td><td>中</td><td>高</td><td>Prompt 工程持续优化 + 人工干预机制</td></tr>
+          <tr><td>用户习惯改变成本高</td><td>高</td><td>中</td><td>渐进式引导 + Onboarding 教程</td></tr>
+          <tr><td>数据隐私顾虑（学生笔记）</td><td>中</td><td>高</td><td>明确数据协议 + 本地加密选项</td></tr>
+          <tr><td>竞品快速跟进 AI 功能</td><td>高</td><td>中</td><td>深耕教育场景数据飞轮，构建垂直壁垒</td></tr>
+          <tr><td>教练端获客成本高</td><td>中</td><td>中</td><td>以学员增长反向拉动教练注册</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>学引力·智能笔记应用 PRD v1.0 &nbsp;·&nbsp; 学引力产品团队 &nbsp;·&nbsp; 2026-05-12</p>
+    <p style="margin-top:6px">下次评审时间：MVP 开发启动前（建议 2 周内完成技术评审）</p>
+  </footer>
+
+</main>
+
+</body>
+</html>
