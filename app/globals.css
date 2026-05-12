@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #3D3DB4;
+  --color-brand-dark: #2D2D8A;
+  --color-brand-light: #5A5ACC;
+  --color-brand-muted: #EBEBF8;
+  --font-sans: var(--font-noto), 'Noto Sans SC', sans-serif;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-noto), 'Noto Sans SC', sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
